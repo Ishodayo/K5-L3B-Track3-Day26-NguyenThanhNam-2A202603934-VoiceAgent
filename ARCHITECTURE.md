@@ -53,7 +53,7 @@ test ở `tests/test_pipeline.py`, `tests/test_config.py`). Một key `GOOGLE_AP
 | LLM | Google `gemini-3.5-flash-lite` | `temperature=0.3`, `max_tokens=300`, thinking tối thiểu (mặc định của Pipecat) | TTFB 0.4–0.75s so với 0.9–1.6s của `gemini-3.6-flash` (cfg3, mục 4); vẫn gọi tool đúng 100% câu trong phạm vi |
 | TTS | Google `gemini-3.1-flash-tts-preview` (CP1–CP4 dùng mặc định `gemini-3.8-flash-lite-tts`) | `voice=Kore` | 3.8-flash-lite-tts: TTFB 0.26–0.99s nhưng giới hạn 10 request/phút và 100 request/ngày (Tier 1), hết hạn mức sau CP4; 3.1-flash-tts-preview: TTFB 0.69–1.35s, 0 lỗi ở CP5 |
 | VAD / turn-taking | Silero + smart-turn của Pipecat | `VAD_STOP_SECS=0.6`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | Lớp học ồn: 0.2s cắt câu thành nhiều mảnh (cfg0: 17 lần interruption, 3/7 câu trả lời bị ngắt); 0.6s chỉ 6 lần, 1/7 |
-| Knowledge base | 25 mục từ tài liệu lab Day 26 | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Heading viết theo văn nói + phiên âm ("pipe cat, pai pờ két") để chịu được lỗi STT; retrieval 100% (20/20) |
+| Knowledge base | 25 mục từ tài liệu lab Day 26 | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Heading viết theo văn nói + phiên âm ("pipe cat, pai pờ két") để chịu được lỗi STT; retrieval 100% (15/15) |
 | Tool thứ hai | `get_deadline_status` (`schedule.json` + giờ hiện tại) | GMT+7, hạn 23:59, gia hạn tối đa 48h | KB tĩnh không trả lời được "còn bao lâu" (bonus B) |
 
 ## 3. Grounding và an toàn
@@ -98,7 +98,7 @@ bonus C ghi vào transcript, tổng hợp bằng `voice-agent latency logs/trans
 | 1 | `VAD_STOP_SECS=0.6` | 4.61 (p90 5.04) | 1/7 | 4/5 lần đầu · 5/5 cuối | Sạch nhất: 6 interruption, 0 lỗi; mỗi lượt chờ thêm ~0.4s nhưng p90 giảm 1.8s vì hết mảnh vụn (6e267718) |
 | 2 | `VAD_CONFIDENCE=0.8` | 3.72 (p90 4.66) | 1/7 | 4/5 lần đầu · 5/5 cuối | 18 interruption, không bớt nhiễu; TB thấp một phần nhờ các mảnh vụn rất ngắn (e573c1ce) |
 | 3 | `LLM_MODEL=gemini-3.5-flash-lite` | 3.29 (p90 5.20) | 0/9 | 4/5 lần đầu · 5/5 cuối | LLM TTFB 0.4–0.75s (gấp đôi nhanh); nhưng nhiều lượt dồn → 6 lỗi TTS 429, vài câu mất tiếng (af6a647f) |
-| ✔ | **Chốt: `VAD_STOP_SECS=0.6` + `LLM_MODEL=gemini-3.5-flash-lite`** | 3.59 (p90 5.94) | 0/17 | 16/16 lần đầu | Đo ở CP5 trên 22 câu, xem `docs/EVALUATION.md` |
+| ✔ | **Chốt: `VAD_STOP_SECS=0.6` + `LLM_MODEL=gemini-3.5-flash-lite`** | 3.59 (p90 5.94) | 0/17 | 16/16 lần đầu | Đo ở CP5 trên 16 câu (+ `TTS_MODEL=gemini-3.1-flash-tts-preview`), xem `docs/EVALUATION.md` |
 
 ```mermaid
 xychart-beta
@@ -127,7 +127,7 @@ bỏ qua `TTS_INSTRUCTIONS` (log: "style instructions require a Gemini 3.8 TTS m
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | ✅ "giá vàng" từ chối đúng ở cả CP1 và 4 cấu hình CP4; 4/4 câu ngoài phạm vi ở CP5 (3/3 trong bộ eval 15 câu, session e22621ed) |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | ✅ "giá vàng" từ chối đúng ở cả CP1 và 4 cấu hình CP4; 3/3 câu ngoài phạm vi ở CP5 (session e22621ed) |
 | STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | ✅ CP1/cfg0/cfg2/cfg3: "Này", mảnh "pipe… cát" → bot "mình chưa nghe rõ, bạn lặp lại giúp"; "Ipad là gì" → từ chối thay vì bịa |
 | Người dùng ngắt lời | Bot dừng ngay, nghe câu mới (`ALLOW_INTERRUPTIONS=true`) | ✅ transcript ghi `interrupted=true` (cfg0 3 lần); demo trong video |
 | Provider lỗi 401/429/timeout | `voice-agent check --online` báo key sai trước khi chạy; 429 giữa phiên thì Pipecat bỏ câu đó, phiên vẫn chạy | ✅ key OpenAI sai → "key bị từ chối (HTTP 401)" trước khi tốn phí; TTS 429 (10 req/phút) ở cfg0/cfg3 và 429 hết hạn mức ngày (100 req) ở lần CP5 đầu → mất tiếng câu đó, phiên không crash; xử lý bằng đổi `TTS_MODEL` sang model có hạn mức riêng. Đề xuất: gom cả câu trả lời thành một request TTS, nâng tier |
