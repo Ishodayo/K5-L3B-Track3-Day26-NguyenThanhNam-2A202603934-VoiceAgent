@@ -33,6 +33,7 @@ from .config import AgentConfig, load_config
 from .knowledge import KnowledgeBase
 from .latency import LATENCY_ROLE, make_observer
 from .prompts import build_system_prompt
+from .schedule import GET_DEADLINE_STATUS, deadline_tool_schema, make_deadline_handler
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
 from .transcript import TranscriptLogger
@@ -48,8 +49,12 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
     llm = build_llm(cfg, build_system_prompt(cfg))
     tts = build_tts(cfg)
     llm.register_function(SEARCH_KNOWLEDGE, make_knowledge_handler(kb, cfg))
+    # Bài nâng cao B: tool thứ hai, dữ liệu thay đổi theo giờ hiện tại.
+    llm.register_function(GET_DEADLINE_STATUS, make_deadline_handler())
 
-    context = LLMContext(tools=ToolsSchema(standard_tools=[knowledge_tool_schema()]))
+    context = LLMContext(
+        tools=ToolsSchema(standard_tools=[knowledge_tool_schema(), deadline_tool_schema()])
+    )
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
         context,
         user_params=LLMUserAggregatorParams(

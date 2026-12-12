@@ -1,0 +1,14 @@
+{
+  "lab": "Day 26 Voice Agent",
+  "lab_date": "2026-12-12",
+  "utc_offset_hours": 7,
+  "deadline_time": "23:59",
+  "max_extension_hours": 48,
+  "checkpoints": [
+    {"name": "CP1", "title": "Cài đặt và chạy baseline", "minutes": 30},
+    {"name": "CP2", "title": "Chọn domain, viết knowledge base", "minutes": 60},
+    {"name": "CP3", "title": "Viết bộ đánh giá", "minutes": 40},
+    {"name": "CP4", "title": "Tuning", "minutes": 60},
+    {"name": "CP5", "title": "Đánh giá bằng giọng nói và nộp bài", "minutes": 50}
+  ]
+}

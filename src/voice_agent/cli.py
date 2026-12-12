@@ -131,6 +131,15 @@ def cmd_latency(args: argparse.Namespace) -> int:
     return 0 if any(" lượt | " in line for line in lines) else 1
 
 
+def cmd_deadline(args: argparse.Namespace) -> int:
+    """Bài nâng cao B: xem tool get_deadline_status trả gì (offline, không gọi API)."""
+    from .schedule import deadline_status, load_schedule
+
+    for key, value in deadline_status(load_schedule()).items():
+        print(f"  {key:<22} {value}")
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Chạy Pipecat runner. Runner cần ``bot()`` nằm trong module __main__."""
     try:
@@ -231,6 +240,9 @@ def build_parser() -> argparse.ArgumentParser:
     lat = sub.add_parser("latency", help="Latency TB/p90 từ logs/transcript-*.jsonl (offline)")
     lat.add_argument("paths", nargs="+", help="file hoặc pattern, vd logs/transcript-*.jsonl")
     lat.set_defaults(func=cmd_latency)
+
+    dl = sub.add_parser("deadline", help="Xem tool get_deadline_status trả gì (offline)")
+    dl.set_defaults(func=cmd_deadline)
 
     run = sub.add_parser("run", help="Chạy voice agent, mở http://localhost:7860/client")
     run.add_argument("--host", default="localhost")
