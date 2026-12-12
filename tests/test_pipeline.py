@@ -40,6 +40,20 @@ def test_bot_module_imports():
             "AnthropicLLMService",
             "CartesiaTTSService",
         ),
+        (
+            {
+                "LLM_PROVIDER": "google",
+                "STT_PROVIDER": "google",
+                "TTS_PROVIDER": "google",
+                "GOOGLE_API_KEY": "gemini-test-key",
+                "STT_MODEL": "",
+                "TTS_MODEL": "",
+                "TTS_VOICE": "Kore",
+            },
+            "GeminiSTTService",
+            "GoogleLLMService",
+            "GeminiTTSService",
+        ),
     ],
 )
 def test_service_factory(base_env, overrides, stt_cls, llm_cls, tts_cls):
@@ -91,3 +105,29 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+def test_google_services_use_gemini_api_key_and_vietnamese(base_env):
+    env = {
+        **base_env,
+        "LLM_PROVIDER": "google",
+        "STT_PROVIDER": "google",
+        "TTS_PROVIDER": "google",
+        "GOOGLE_API_KEY": "gemini-test-key",
+        "STT_MODEL": "",
+        "TTS_MODEL": "",
+        "TTS_VOICE": "Aoede",
+    }
+    cfg = load_config(env)
+    cfg.validate()
+    assert cfg.required_providers() == {"google"}
+    tts = build_tts(cfg)
+    # api_key -> backend Gemini API (không cần service account GCP)
+    assert tts._use_genai is True
+    assert tts._settings.voice == "Aoede"
+    assert tts._settings.model == "gemini-3.8-flash-lite-tts"
+    stt = build_stt(cfg)
+    assert stt._settings.model == "gemini-3.5-transcribe-live"
+    assert str(stt._settings.language).lower().startswith("vi")
+    llm = build_llm(cfg, "x")
+    assert llm._settings.model == "gemini-3.6-flash"

@@ -76,6 +76,10 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
             "https://api.cartesia.ai/voices",
             {"X-API-Key": key, "Cartesia-Version": "2025-04-16"},
         ),
+        "google": (
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            {"x-goog-api-key": key},
+        ),
     }
     url, headers = requests[provider]
     try:
@@ -84,7 +88,8 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
         return False, f"không kết nối được ({exc.__class__.__name__})"
     if status == 200:
         return True, "key hợp lệ"
-    if status in (401, 403):
+    # Gemini API trả 400 (API_KEY_INVALID) khi key sai, thay vì 401.
+    if status in (401, 403) or (provider == "google" and status == 400):
         return False, f"key bị từ chối (HTTP {status})"
     if status == 429:
         return False, "hết quota / bị giới hạn (HTTP 429)"

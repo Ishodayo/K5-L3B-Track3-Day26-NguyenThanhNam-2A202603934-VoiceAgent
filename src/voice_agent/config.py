@@ -12,9 +12,9 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-LLM_PROVIDERS = ("openai", "anthropic")
-STT_PROVIDERS = ("openai", "deepgram")
-TTS_PROVIDERS = ("openai", "cartesia")
+LLM_PROVIDERS = ("openai", "anthropic", "google")
+STT_PROVIDERS = ("openai", "deepgram", "google")
+TTS_PROVIDERS = ("openai", "cartesia", "google")
 
 # Provider -> biến môi trường chứa API key.
 API_KEY_ENV = {
@@ -22,6 +22,7 @@ API_KEY_ENV = {
     "anthropic": "ANTHROPIC_API_KEY",
     "deepgram": "DEEPGRAM_API_KEY",
     "cartesia": "CARTESIA_API_KEY",
+    "google": "GOOGLE_API_KEY",  # Gemini API key (Google AI Studio)
 }
 
 DEFAULT_MODELS = {
@@ -31,7 +32,44 @@ DEFAULT_MODELS = {
     ("stt", "deepgram"): "nova-3",
     ("tts", "openai"): "gpt-realtime-2.1-mini",
     ("tts", "cartesia"): "",  # để Pipecat chọn mặc định
+    ("llm", "google"): "gemini-3.6-flash",
+    ("stt", "google"): "gemini-3.5-transcribe-live",
+    ("tts", "google"): "gemini-3.8-flash-lite-tts",
 }
+
+# Giọng có sẵn của Gemini TTS (giống GeminiTTSService.AVAILABLE_VOICES của Pipecat).
+GEMINI_VOICES = (
+    "Achernar",
+    "Achird",
+    "Algenib",
+    "Algieba",
+    "Alnilam",
+    "Aoede",
+    "Autonoe",
+    "Callirrhoe",
+    "Charon",
+    "Despina",
+    "Enceladus",
+    "Erinome",
+    "Fenrir",
+    "Gacrux",
+    "Iapetus",
+    "Kore",
+    "Laomedeia",
+    "Leda",
+    "Orus",
+    "Puck",
+    "Pulcherrima",
+    "Rasalgethi",
+    "Sadachbia",
+    "Sadaltager",
+    "Schedar",
+    "Sulafat",
+    "Umbriel",
+    "Vindemiatrix",
+    "Zephyr",
+    "Zubenelgenubi",
+)
 
 PLACEHOLDER_KEYS = {"", "sk-replace_me", "replace_me"}
 
@@ -105,6 +143,14 @@ class AgentConfig:
             errors.append(f"KNOWLEDGE_PATH không tồn tại: {self.knowledge_path}")
         if self.tts_provider == "cartesia" and not _looks_like_uuid(self.tts_voice):
             errors.append("TTS_VOICE với cartesia phải là voice id dạng UUID")
+        for kind in ("llm", "stt", "tts"):
+            model = getattr(self, f"{kind}_model")
+            if getattr(self, f"{kind}_provider") == "google" and model and "gemini" not in model:
+                errors.append(f"{kind.upper()}_MODEL={model!r} không phải model Gemini")
+        if self.tts_provider == "google" and not (
+            self.tts_voice in GEMINI_VOICES or self.tts_voice.startswith("voice_")
+        ):
+            errors.append("TTS_VOICE với google phải là giọng Gemini, ví dụ Kore, Puck, Aoede")
 
         for provider in sorted(self.required_providers()):
             env_name = API_KEY_ENV.get(provider)

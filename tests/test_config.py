@@ -74,3 +74,31 @@ def test_summary_never_leaks_api_key(base_env):
     rendered = repr(cfg) + str(cfg.summary())
     assert base_env["OPENAI_API_KEY"] not in rendered
     assert mask_secret("sk-replace_me") == "<chưa đặt>"
+
+
+def test_google_provider_needs_google_key_and_gemini_voice(base_env):
+    env = {
+        **base_env,
+        "LLM_PROVIDER": "google",
+        "STT_PROVIDER": "google",
+        "TTS_PROVIDER": "google",
+        "TTS_VOICE": "marin",
+    }
+    with pytest.raises(ConfigError) as exc:
+        load_config(env).validate()
+    assert "GOOGLE_API_KEY" in str(exc.value)
+    assert "TTS_VOICE" in str(exc.value)
+    ok = load_config({**env, "GOOGLE_API_KEY": "gemini-test", "TTS_VOICE": "Kore"})
+    ok.validate()
+    assert ok.model_for("tts") == "gemini-3.8-flash-lite-tts"
+
+
+def test_google_provider_rejects_leftover_openai_model(base_env):
+    env = {
+        **base_env,
+        "LLM_PROVIDER": "google",
+        "GOOGLE_API_KEY": "gemini-test",
+        "LLM_MODEL": "gpt-4.1-mini",
+    }
+    with pytest.raises(ConfigError, match="LLM_MODEL"):
+        load_config(env).validate()

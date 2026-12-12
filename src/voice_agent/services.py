@@ -42,6 +42,15 @@ def build_stt(cfg: AgentConfig):
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
         )
+    if cfg.stt_provider == "google":
+        from pipecat.services.google.gemini_live.stt import GeminiSTTService
+
+        return GeminiSTTService(
+            api_key=cfg.api_key("google"),
+            settings=GeminiSTTService.Settings(
+                **_drop_empty(model=model, language=_language(cfg.language))
+            ),
+        )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 
 
@@ -65,6 +74,13 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
+        )
+    if cfg.llm_provider == "google":
+        from pipecat.services.google.llm import GoogleLLMService
+
+        return GoogleLLMService(
+            api_key=cfg.api_key("google"),
+            settings=GoogleLLMService.Settings(**common),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
@@ -93,6 +109,21 @@ def build_tts(cfg: AgentConfig):
             api_key=cfg.api_key("cartesia"),
             settings=CartesiaTTSService.Settings(
                 **_drop_empty(model=model, voice=cfg.tts_voice, language=_language(cfg.language))
+            ),
+        )
+    if cfg.tts_provider == "google":
+        from pipecat.services.google.tts import GeminiTTSService
+
+        # api_key -> dùng backend Gemini API (Google AI Studio), không cần service account GCP.
+        return GeminiTTSService(
+            api_key=cfg.api_key("google"),
+            settings=GeminiTTSService.Settings(
+                **_drop_empty(
+                    model=model,
+                    voice=cfg.tts_voice,
+                    language=_language(cfg.language),
+                    prompt=cfg.tts_instructions,
+                )
             ),
         )
     raise ValueError(f"TTS provider không hỗ trợ: {cfg.tts_provider}")
