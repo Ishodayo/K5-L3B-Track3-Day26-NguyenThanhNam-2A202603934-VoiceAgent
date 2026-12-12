@@ -28,7 +28,7 @@ Số liệu trước/sau: `docs/EVALUATION.md` mục 5.
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| Claude (Claude Code) | Đọc đề và rubric, viết code provider `google`, bài nâng cao B và C cùng test; soạn nháp `knowledge/faq.md` (từ tài liệu của lab) và `eval/questions.json`; điều khiển các lệnh chạy trên laptop; tổng hợp số liệu từ log/transcript và soạn `ARCHITECTURE.md`, `docs/EVALUATION.md`, file này |
+| Claude (Claude Code) | Viết code (provider `google`, bonus B và C, test), soạn nháp knowledge base, bộ eval và tài liệu từ số liệu đo |
 | Tôi tự làm | Nói toàn bộ câu hỏi bằng giọng ở CP1, CP4 (4 cấu hình) và CP5; quay video demo; kiểm tra lại nội dung và quyết định cấu hình chốt |
 
 Số liệu latency, transcript và kết quả đánh giá đều lấy từ các lần chạy thật trên laptop của tôi
