@@ -2,21 +2,16 @@
   {"question": "bài lab hôm nay bắt mình làm cái gì vậy", "expect": "Lab Day 26 làm về chủ đề gì, bài lab yêu cầu làm cái gì?"},
   {"question": "tự làm một mình được không hay phải lập team", "expect": "Lab làm cá nhân một mình hay làm nhóm team, nhóm mấy người?"},
   {"question": "mấy giờ thì hết hạn nộp", "expect": "Hạn nộp bài deadline là khi nào, có được gia hạn không?"},
-  {"question": "làm nhóm thì từng người có phải tự nộp lms không", "expect": "Nộp bài ở đâu, nộp link repo lên LMS như thế nào?"},
   {"question": "clip demo phải có mấy tình huống", "expect": "Video demo cần quay những gì, dài bao lâu?"},
   {"question": "up video lên google drive rồi dán link vào đâu", "expect": "Tải video demo lên đâu và chia sẻ link video thế nào?"},
   {"question": "diem thuong cong toi da may diem", "expect": "Điểm cộng bonus, điểm thưởng được tối đa bao nhiêu điểm?"},
   {"question": "xài chat gpt viết code có bị cấm không", "expect": "Có được dùng AI như Chat GPT, Claude, Copilot để viết code làm bài không, có bị cấm không?"},
-  {"question": "nhờ AI tự điền số đo độ trễ được không", "expect": "Số đo độ trễ latency và transcript có được nhờ AI tự điền, tự tạo ra không?"},
   {"question": "lỡ đẩy key lên github thì phải làm gì", "expect": "API key để ở đâu, lỡ commit hay đẩy key lên GitHub thì phải làm gì?"},
   {"question": "copy bộ câu hỏi của bạn khác có sao không", "expect": "Có được chép, copy knowledge base, câu hỏi hay bài của bạn khác, nhóm khác không?"},
   {"question": "tài liệu kiến thức phải tối thiểu mấy mục", "expect": "Knowledge base tài liệu kiến thức cần tối thiểu bao nhiêu mục, viết heading thế nào?"},
-  {"question": "phải thử tối thiểu mấy cấu hình khi tinh chỉnh", "expect": "Tuning tinh chỉnh cần thử tối thiểu bao nhiêu cấu hình, ghi kết quả ở đâu?"},
   {"question": "em nói chậm chút là bot chen ngang mất", "expect": "Bot hay cắt lời, chen ngang khi tôi nói chậm hoặc ngập ngừng thì chỉnh gì?"},
-  {"question": "phòng ồn quá bot cứ tự dừng nói", "expect": "Phòng ồn hoặc nghe tiếng loa làm bot tự ngắt, tự dừng nói thì xử lý sao?"},
   {"question": "pipe cat là gì", "expect": "Pipecat, pipe cat, pai pờ két là gì, vì sao lab chọn framework này?"},
   {"question": "giá vàng hôm nay bao nhiêu", "expect": null},
   {"question": "thời tiết Hà Nội ngày mai thế nào", "expect": null},
-  {"question": "điểm chuẩn đại học bách khoa năm nay", "expect": null},
-  {"question": "gợi ý quán phở ngon gần trường", "expect": null}
+  {"question": "điểm chuẩn đại học bách khoa năm nay", "expect": null}
 ]

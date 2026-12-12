@@ -248,3 +248,11 @@ và các lỗi bị trừ điểm: [`RUBRIC.md`](RUBRIC.md).
 | Bot nói "chưa có thông tin" với câu có trong tài liệu | `voice-agent ask "<câu>"` để xem điểm; hạ `KB_MIN_SCORE` hoặc thêm từ khoá vào heading |
 | Lỗi 401 / 429 | Key sai hoặc hết quota |
 | Cài `onnxruntime` lỗi | Dùng Python 3.11–3.13 |
+
+## Bài làm: Trợ giảng ảo Lab Day 26
+
+Bài cá nhân của Nguyễn Thành Nam (2A202603934, L3B). Domain: hỏi đáp quy định và hướng dẫn của
+chính lab Day 26 (`knowledge/faq.md`, 25 mục). Chạy toàn bộ bằng Gemini (provider `google` mới thêm),
+có thêm tool `get_deadline_status` (bonus B) và đo latency tự động `voice-agent latency` (bonus C).
+Chi tiết: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`docs/EVALUATION.md`](docs/EVALUATION.md),
+[`report/README.md`](report/README.md).
