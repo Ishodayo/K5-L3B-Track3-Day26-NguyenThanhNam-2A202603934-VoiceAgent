@@ -1,4 +1,4 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, latency, deadline, run, submission-check}."""
 
 from __future__ import annotations
 
@@ -122,6 +122,15 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0 if acc >= MIN_EVAL_ACCURACY else 1
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    """Bài nâng cao C: trung bình và p90 latency từ các transcript JSONL."""
+    from .latency import report
+
+    lines = report(args.paths)
+    print("\n".join(lines))
+    return 0 if any(" lượt | " in line for line in lines) else 1
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Chạy Pipecat runner. Runner cần ``bot()`` nằm trong module __main__."""
     try:
@@ -218,6 +227,10 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser("eval", help="Đo retrieval accuracy trên eval/questions.json (offline)")
     ev.add_argument("--path", default=EVAL_PATH)
     ev.set_defaults(func=cmd_eval)
+
+    lat = sub.add_parser("latency", help="Latency TB/p90 từ logs/transcript-*.jsonl (offline)")
+    lat.add_argument("paths", nargs="+", help="file hoặc pattern, vd logs/transcript-*.jsonl")
+    lat.set_defaults(func=cmd_latency)
 
     run = sub.add_parser("run", help="Chạy voice agent, mở http://localhost:7860/client")
     run.add_argument("--host", default="localhost")
